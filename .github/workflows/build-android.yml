@@ -36,9 +36,9 @@ jobs:
 
   # A test APK anyone can try before the signing key exists. Not a release build:
   # separate package id (com.jpluker.questlog.test), throwaway key, artifact only.
+  # Runs on pull requests too, so a dependency update has to compile the APK before it can look green.
   test-build:
     needs: web-tests
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

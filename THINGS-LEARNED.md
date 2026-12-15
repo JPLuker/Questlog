@@ -19,7 +19,12 @@ Newest first. Copy the block below for each new lesson.
 - **Harvested:** no
 -->
 
-_No entries yet._
+### 2026-12-15 · PR checks never built the APK
+- **What happened:** the `test-build` and `android` jobs skipped pull requests, so the three Dependabot PRs (including Android Gradle plugin 8.5.2 → 9.5.2) showed green after only the web tests. The plugin bump was never compiled.
+- **Lesson:** a dependency PR's checks have to build the artifact that dependency affects, or green means nothing for it.
+- **Applies to:** every project
+- **What we changed:** `test-build` now runs on pull requests (0.5.1). It needs no secrets, so Dependabot PRs can run it.
+- **Harvested:** no
 
 ---
 

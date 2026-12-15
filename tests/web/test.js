@@ -390,6 +390,30 @@ const check = (name, ok) => { console.log((ok ? "PASS " : "FAIL ") + name); if (
   check("quest sheet floors " + JSON.stringify(floor), !floor.small.length && !floor.tiny.length);
   await p.evaluate(() => window.onBack());
 
+  // ---- 0.5.1: double-tapping a rating counts once ----
+  await p.evaluate(() => localStorage.setItem("questlog-data", JSON.stringify({ v: 1, tasks: [], hero: { name: "", body: 0, skin: 0, hair: 1 }, tut: "done" })));
+  await p.reload();
+  await add("Double tap");
+  await p.click(".quest .q-check");
+  await p.evaluate(() => { const b = document.querySelector(".quest .rate .r2"); b.click(); b.click(); });
+  await wait(500);
+  check("double tap: one loot popup", await visible("#loot"));
+  const dtDrop = (await data()).tasks[0].drop;
+  await p.click("#lootOk"); await wait(80);
+  check("double tap: no second popup", !(await visible("#loot")));
+  check("double tap: drop kept", !!dtDrop && (await data()).tasks[0].drop === dtDrop);
+  check("double tap: XP counted once", (await p.$eval("#hudXp", e => e.textContent)) === "2/10");
+
+  for (let i = 0; i < 3 && await visible("#loot"); i++) { await p.click("#lootOk"); await wait(80); }
+  // ---- 0.5.1: imports drop loot the backup doesn't own, and date old finished quests ----
+  await p.evaluate(() => window.onBackupImported(JSON.stringify({ v: 1, tut: "done",
+    hero: { name: "", body: 0, skin: 0, hair: 1, equip: { head: "head/cap_blue" } },
+    tasks: [{ id: "old1", text: "Old quest", done: true, rating: 3, created: 1700000000000 }] })));
+  await p.click('#sheetBox [data-act="replace"]'); await wait(80);
+  const imp = await data();
+  check("import drops loot it doesn't own", imp.tasks[0].id === "old1" && Object.keys(imp.hero.equip).length === 0 && !(await dollSrcs("#hudHero")).includes("img/doll/head/cap_blue.png"));
+  check("import dates a finished quest without a finish time", imp.tasks[0].id === "old1" && imp.tasks[0].doneAt === 1700000000000);
+
   check("no page errors (" + errors.join(" | ") + ")", errors.length === 0);
   await b.close();
   console.log(fails ? fails + " FAILED" : "ALL PASSED");

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+- Tapping a rating twice quickly no longer rolls the loot twice or shows the loot popup twice.
+- Importing a backup takes off any worn loot that backup doesn't own.
+- Importing a backup with a finished quest that has no finish time files it under the day it was added, not 1970.
+
 ## 0.5.0
 - **Share into Quest Log:** share text from any app (email, chat, a ticket page) and it opens as a new quest to confirm. The subject or first line becomes the title; the rest goes in the notes.
 - **Weekly summary:** WEEK in the Log shows what you finished this week (or earlier weeks) by day, with a COPY button for a plain-text list.

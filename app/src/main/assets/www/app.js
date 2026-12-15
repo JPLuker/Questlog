@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "0.5.0";
+  var VERSION = "0.5.1";
   var KEY = "questlog-data";
 
   /* ---------------- hero parts (img/doll) ---------------- */
@@ -106,7 +106,8 @@
         drop: t.done && LOOT.indexOf(t.drop) >= 0 ? t.drop : null,
         created: Number(t.created) || Date.now(),
         done: !!t.done && r >= 1 && r <= 5, rating: r >= 1 && r <= 5 ? Math.round(r) : null,
-        doneAt: t.doneAt ? Number(t.doneAt) : null
+        // A finished quest with no finish time would land in 1970; use when it was added.
+        doneAt: t.done ? (Number(t.doneAt) || Number(t.created) || Date.now()) : null
       };
     });
     // Saves from before the tutorial existed (0.1.x) already know the loop: skip it for them.
@@ -370,6 +371,7 @@
   }
 
   function complete(t, n, li) {
+    if (t.done) return; // a quick double tap on a rating would roll the loot twice
     var before = curLevel(), badgesBefore = earnedBadges();
     t.drop = rollDrop(t);
     t.done = true; t.rating = n; t.doneAt = Date.now();
@@ -770,7 +772,7 @@
       var row = el("div", "sheet-row");
       row.appendChild(button("CANCEL", "", closeSheet));
       row.appendChild(button("REPLACE", "danger", function () {
-        state = data; save(); closeSheet(); show("quests");
+        state = data; fixEquip(); save(); closeSheet(); show("quests");
         if (!state.hero) openCreator(true);
       }));
       b.appendChild(row);

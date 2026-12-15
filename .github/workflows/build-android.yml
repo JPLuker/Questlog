@@ -215,7 +215,14 @@ jobs:
             : > "$notes"
             flags=(--latest)
           fi
-          awk -v v="## $VERSION" '$0 == v { f = 1; next } /^## / { f = 0 } f' CHANGELOG.md >> "$notes"
+          changes="$(awk -v v="## $VERSION" '$0 == v { f = 1; next } /^## / { f = 0 } f' CHANGELOG.md)"
+          [[ -n "${changes//[[:space:]]/}" ]] || { echo "::error::CHANGELOG.md has no '## $VERSION' section"; exit 1; }
+          # The first release also says what the app is (README's opening), since nothing came before it.
+          if [[ "$(gh release list --limit 1 --json tagName --jq length)" == "0" ]]; then
+            awk 'NR > 1 && /^## / { exit } NR > 2' README.md >> "$notes"
+            echo "## Changes in $VERSION" >> "$notes"
+          fi
+          printf '%s\n' "$changes" >> "$notes"
           {
             echo
             echo "## Downloads"

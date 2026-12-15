@@ -41,6 +41,6 @@ A web UI (`app/src/main/assets/www`: index.html, style.css, app.js) in a WebView
 ## Deviations
 - **Look:** retro pixel RPG (JRPG navy windows, pixel fonts), chosen by Joseph. Not DESIGN.md Part B. The window frames, bars and buttons are drawn in CSS; they're functional UI, not art.
 - **WebView app, not native.** The whole UI is testable in headless Chrome, and the only build dependency is the Android Gradle plugin.
-- **Gradle comes from the setup-gradle action** (`gradle-version: 8.9`), so there's no wrapper jar in the repo.
+- **Gradle comes from the setup-gradle action** (`gradle-version: 9.6.0`), so there's no wrapper jar in the repo.
 - **License:** not chosen yet; ask Joseph (MAINTENANCE.md).
 - **Skin tones are recolors** of the CC0 bodies (colors only), made without an explicit ask from Joseph; flagged to him in the 0.2.0 handoff. Remove `_s1`–`_s4` if he says no.

@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "0.5.1";
+  var VERSION = "0.5.2";
   var KEY = "questlog-data";
 
   /* ---------------- hero parts (img/doll) ---------------- */

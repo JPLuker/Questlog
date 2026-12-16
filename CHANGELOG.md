@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.2
+- Updated the Android build tools and automated browser tests. No changes to quests or saved data.
+
 ## 0.5.1
 - Tapping a rating twice quickly no longer rolls the loot twice or shows the loot popup twice.
 - Importing a backup takes off any worn loot that backup doesn't own.

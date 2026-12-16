@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+- Choose from eleven full-screen fantasy backdrops or keep the original Classic look.
+- Unlock themes at level milestones; undoing quests does not take a theme away.
+- Read quest titles and notes in a clearer typeface without losing the pixel-art hero and icons.
+
 ## 0.5.2
 - Updated the Android build tools and automated browser tests. No changes to quests or saved data.
 

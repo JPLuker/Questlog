@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "0.5.2";
+  var VERSION = "0.6.0";
   var KEY = "questlog-data";
 
   /* ---------------- hero parts (img/doll) ---------------- */
@@ -81,7 +81,26 @@
     }
   };
 
-  function blank() { return { v: 1, tasks: [], hero: null, tut: "add", templates: [], prefs: { sound: true, haptics: true } }; }
+  var THEMES = [
+    {id:"tavern", name:"Tavern", level:1}, {id:"classic", name:"Classic", level:1},
+    {id:"grove", name:"Grove", level:2}, {id:"marsh", name:"Lantern Marsh", level:3},
+    {id:"shoals", name:"Sunken Shoals", level:5}, {id:"dunes", name:"Sandstone Tomb", level:8},
+    {id:"crystal", name:"Crystal Hollow", level:11}, {id:"frost", name:"Frost Cavern", level:15},
+    {id:"ember", name:"Emberforge", level:20}, {id:"crypt", name:"Moonlit Crypt", level:25},
+    {id:"marble", name:"Marble Court", level:28}, {id:"arcane", name:"Arcane Rift", level:30}
+  ];
+  function themeById(id) { return THEMES.filter(function (t) { return t.id === id; })[0] || THEMES[0]; }
+  function rememberThemeProgress() {
+    var last = state.prefs.themeLevel, current = Math.min(30, curLevel());
+    state.prefs.themeLevel = Math.max(last, current);
+    return last !== state.prefs.themeLevel;
+  }
+  function applyTheme() {
+    var selected = themeById(state.prefs.theme);
+    document.documentElement.dataset.theme = selected.level <= state.prefs.themeLevel ? selected.id : "tavern";
+  }
+
+  function blank() { return { v: 1, tasks: [], hero: null, tut: "add", templates: [], prefs: { sound: true, haptics: true, theme: "tavern", themeLevel: 1 } }; }
   function str(v, max) { return typeof v === "string" ? v.slice(0, max) : ""; }
   function cleanSteps(a) {
     return (Array.isArray(a) ? a : []).filter(function (x) { return x && typeof x.t === "string" && x.t.trim(); })
@@ -119,11 +138,13 @@
       });
     var prefs = d.prefs && typeof d.prefs === "object" ? d.prefs : {};
     return { v: 1, tasks: tasks, hero: cleanHero(d.hero), tut: tut, templates: templates,
-      prefs: { sound: prefs.sound !== false, haptics: prefs.haptics !== false } };
+      prefs: { sound: prefs.sound !== false, haptics: prefs.haptics !== false,
+        theme: themeById(prefs.theme).id,
+        themeLevel: Math.max(1, Math.min(30, Math.floor(Number(prefs.themeLevel) || 1))) } };
   }
 
   var state = sanitize(Store.load()) || blank();
-  function save() { Store.save(state); }
+  function save() { rememberThemeProgress(); Store.save(state); }
 
   /* ---------------- XP and levels ---------------- */
   // Level n -> n+1 costs 10 + 5*(n-1) XP. XP is always worked out from finished quests,
@@ -217,6 +238,7 @@
   function renderQuests() {
     var list = $("questList"); list.textContent = "";
     var open = state.tasks.filter(function (t) { return !t.done; }).sort(function (a, b) { return a.created - b.created; });
+    $("openQuestCount").textContent = open.length + (open.length === 1 ? " open quest" : " open quests");
     if (!open.length) { list.appendChild(el("li", "empty px small", "NO OPEN QUESTS")); return; }
     open.forEach(function (t) {
       var li = el("li", "win quest"); li.dataset.id = t.id;
@@ -346,6 +368,7 @@
   }
 
   function render() {
+    applyTheme();
     renderHud();
     if (view === "quests") renderQuests();
     if (view === "hero") renderHero();
@@ -697,6 +720,39 @@
   $("weekBtn").onclick = function () { openWeek(weekStart(Date.now())); };
   $("logSearch").addEventListener("input", function () { renderLog(); renderCoach(); });
 
+  function openThemes() {
+    function fill(b) {
+      b.appendChild(el("h2", "theme-title", "Themes"));
+      b.appendChild(el("p", "theme-note dim", "Themes are cosmetic. Level unlocks stay yours if you undo a quest."));
+      var grid = el("div", "theme-grid");
+      var shown = document.documentElement.dataset.theme;
+      THEMES.forEach(function (t) {
+        var available = t.level <= state.prefs.themeLevel;
+        var card = el("button", "theme-choice");
+        card.type = "button"; card.dataset.themeChoice = t.id;
+        var art = el("span", "theme-thumb"); art.setAttribute("aria-hidden", "true");
+        if (t.id !== "classic") art.style.backgroundImage = 'url("img/themes/' + t.id + '.png")';
+        card.appendChild(art);
+        card.appendChild(el("strong", "theme-name", t.name));
+        card.appendChild(el("span", "theme-status", !available ? "Unlocks at level " + t.level : (shown === t.id ? "In use" : "Available")));
+        card.disabled = !available;
+        card.setAttribute("aria-pressed", shown === t.id ? "true" : "false");
+        card.onclick = function () {
+          state.prefs.theme = t.id; save(); applyTheme();
+          b.textContent = ""; fill(b);
+          var choice = b.querySelector('[data-theme-choice="' + t.id + '"]');
+          if (choice) choice.focus();
+        };
+        grid.appendChild(card);
+      });
+      b.appendChild(grid);
+      b.appendChild(button("BACK TO SETTINGS", "", openSettings));
+    }
+    openSheet(fill);
+    var current = $("sheetBox").querySelector('[aria-pressed="true"]');
+    if (current) current.focus();
+  }
+
   function openSettings() {
     openSheet(function (b) {
       b.appendChild(el("div", "px small dim", "HERO"));
@@ -704,6 +760,8 @@
       hr.appendChild(button("EDIT HERO", "", function () { closeSheet(); openCreator(false); }));
       hr.appendChild(button("TUTORIAL", "", function () { closeSheet(); show("quests"); setTut("add"); }));
       b.appendChild(hr);
+      b.appendChild(el("div", "px small dim", "APPEARANCE"));
+      b.appendChild(button("THEMES", "", openThemes));
       b.appendChild(el("div", "px small dim", "FEEDBACK"));
       var fr = el("div", "sheet-row");
       ["sound", "haptics"].forEach(function (k) {
@@ -726,7 +784,7 @@
       b.appendChild(el("div", "px small dim", "CREDITS"));
       var c = el("div", "credits");
       [
-        "Hero, scroll, book and floor art: Dungeon Crawl Stone Soup tiles by the Dungeon Crawl Stone Soup artists, based on RLTiles. CC0 1.0 (github.com/crawl/tiles). Extra skin tones are recolors of those tiles.",
+        "Hero, scroll, book, floor and theme art: Dungeon Crawl Stone Soup tiles by the Dungeon Crawl Stone Soup artists, based on RLTiles. CC0 1.0 (github.com/crawl/tiles). Extra skin tones are recolors of those tiles.",
         "Sounds: Interface Sounds by Kenney (kenney.nl). CC0 1.0.",
         "Press Start 2P by CodeMan38. SIL Open Font License 1.1.",
         "Pixelify Sans by Stefie Justprince. SIL Open Font License 1.1."
@@ -772,6 +830,7 @@
       var row = el("div", "sheet-row");
       row.appendChild(button("CANCEL", "", closeSheet));
       row.appendChild(button("REPLACE", "danger", function () {
+        data.prefs.themeLevel = Math.max(data.prefs.themeLevel, state.prefs.themeLevel);
         state = data; fixEquip(); save(); closeSheet(); show("quests");
         if (!state.hero) openCreator(true);
       }));
@@ -944,6 +1003,7 @@
   window.addEventListener("resize", renderCoach);
   $("views").addEventListener("scroll", renderCoach);
 
+  if (rememberThemeProgress()) save();
   show("quests");
   if (!state.hero) { if (state.tasks.length) openCreator(true); else openWelcome(); }
   if (bridge && bridge.takeShared) {

@@ -16,6 +16,8 @@ Every third-party asset, with its source and license. The app shows the same lis
 - `img/floor.png`: `dngn/floor/rect_gray0`
 - `img/badge/`: `item/misc/misc_orb` (orb), `item/gold/16` (gold), `item/potion/golden` (potion), `item/amulet/celtic_yellow` (amulet), `item/book/metal_green` (book)
 
+The eleven full-screen backdrops in `img/themes/` are compositions of the same human-made CC0 tiles. Their original paths and pinned source revision are documented in `app/src/main/assets/www/img/themes/SOURCES.json`. The palettes and layout use CSS.
+
 CC0 doesn't require credit; we keep it anyway.
 
 ## Sounds

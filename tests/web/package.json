@@ -2,7 +2,7 @@
   "name": "questlog-web-tests",
   "version": "1.0.0",
   "scripts": {
-    "test": "node version_check.js && node test.js"
+    "test": "node version_check.js && node test.js && node themes.js"
   },
   "dependencies": {
     "puppeteer-core": "^26.1.0"
